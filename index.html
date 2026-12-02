@@ -51,6 +51,7 @@
 <script src="./gaw-phrases.js?v=20260810"></script>
 <script src="./gaw-config.js?v=20260810"></script>
 <script src="./telemetry.js?v=20260810"></script>
+<script defer src="./event-popup.js?v=20261201"></script>
 <style>
   html, body { margin: 0; padding: 0; background: #0d0a1c; height: 100%; }
   :root {
@@ -752,6 +753,28 @@
     <!-- EVENTS -->
     <sc-if value="{{ viewEvents }}" hint-placeholder-val="{{ false }}">
       <div data-screen-label="Events" class="m-view" style="width: min(1120px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 16px; animation: viewIn 0.45s ease; overflow-y: auto; max-height: 100%">
+        <!-- FEATURED: Tirupati gathering — only while it is still ahead. Registration is the organisers' Google form (also in event-popup.js). -->
+        <sc-if value="{{ tptUpcoming }}" hint-placeholder-val="{{ true }}">
+        <div style="flex-shrink: 0; position: relative; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 20px 26px; border-radius: 24px; background: linear-gradient(120deg, rgba(213,183,124,0.18), rgba(74,65,131,0.25)); backdrop-filter: blur(16px); border: 1px solid rgba(213,183,124,0.5); box-shadow: 0 14px 50px rgba(0,0,0,0.4), 0 0 50px rgba(213,183,124,0.12)">
+          <div style="flex-shrink: 0; text-align: center; padding: 10px 16px; border-radius: 16px; background: rgba(13,10,28,0.45); border: 1px solid rgba(213,183,124,0.5)">
+            <div style="font-family: var(--font-display); font-size: 34px; line-height: 1; color: #f2e3bb">20</div>
+            <div style="font-size: 11px; letter-spacing: 0.2em; color: #d5b77c; margin-top: 3px">DEC · SUN</div>
+          </div>
+          <div style="flex: 1; min-width: 260px">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+              <span style="font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #241b06; background: linear-gradient(135deg, #e6d3a8, #b89758); padding: 4px 12px; border-radius: 999px; font-weight: 600">Featured gathering</span>
+              <span style="font-size: 11.5px; letter-spacing: 0.12em; color: #e6d3a8; animation: glowPulse 2.5s ease-in-out infinite">✦ {{ tptCountdown }}</span>
+            </div>
+            <div style="font-family: var(--font-display); font-size: clamp(20px, 2.4vw, 27px); color: #f7f1e3; margin-top: 7px">Tirupati Gathering · <span lang="te">తిరుపతి</span></div>
+            <div style="font-size: 13px; font-weight: 300; color: #cfc8ba; margin-top: 3px">Meditation, spiritual wisdom and inner transformation with <span style="color: #e6d3a8">Dr. Harikrishna Garu</span>. Bring your family and friends.</div>
+            <div style="font-size: 12px; font-weight: 300; color: #9a927f; margin-top: 5px">Sunday 20 December · 10:00 AM · RPR Convention Centre, Tirupati · entry free</div>
+          </div>
+          <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; align-items: stretch">
+            <a href="https://script.google.com/macros/s/AKfycbyNtB5CEpiVBYJcjzggi5C5IWky9oSvOmjfM7i4ODZQP9Z3mHJ8B-M4baq8tGNGpzhH/exec" target="_blank" rel="noopener" style="display: inline-flex; justify-content: center; padding: 10px 20px; border-radius: 999px; background: linear-gradient(135deg, #d5b77c, #b89758); color: #241b06; font-weight: 600; font-size: 13px" style-hover="color: #241b06">Register free ↗</a>
+            <span style="text-align: center; font-size: 11px; color: #9a927f">Questions? goldenageguruteachings@gmail.com</span>
+          </div>
+        </div>
+        </sc-if>
         <!-- FEATURED: Awakening Hyderabad — only while it is still ahead -->
         <sc-if value="{{ hydUpcoming }}" hint-placeholder-val="{{ false }}">
         <a href="assets/awakening-hyderabad-invite.jpg" target="_blank" style="flex-shrink: 0; position: relative; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 20px 26px; border-radius: 24px; background: linear-gradient(120deg, rgba(213,183,124,0.18), rgba(74,65,131,0.25)); backdrop-filter: blur(16px); border: 1px solid rgba(213,183,124,0.5); box-shadow: 0 14px 50px rgba(0,0,0,0.4), 0 0 50px rgba(213,183,124,0.12)" style-hover="border-color: rgba(230,211,168,0.85); box-shadow: 0 14px 60px rgba(0,0,0,0.45), 0 0 70px rgba(213,183,124,0.25)">
@@ -1276,6 +1299,7 @@ class Component extends DCLogic {
   }
   GATHERINGS = [
     { day: '26', month: 'JUL', year: 2026, title: 'Awakening Hyderabad', meta: '11 AM–6 PM · 9 Convention, Sanath Nagar, Hyderabad', ends: '2026-07-26T18:00:00+05:30', featured: true },
+    { day: '20', month: 'DEC', year: 2026, title: 'Tirupati Gathering with Dr. Harikrishna Garu', meta: 'Sun · 10 AM · RPR Convention Centre, Tirupati · entry free', ends: '2026-12-20T18:00:00+05:30', featured: true },
   ];
   splitGatherings() {
     const now = Date.now();
@@ -1289,6 +1313,15 @@ class Component extends DCLogic {
   }
   hydCountdown() {
     const start = new Date('2026-07-26T11:00:00+05:30'), end = new Date('2026-07-26T18:00:00+05:30');
+    const now = Date.now();
+    if (now >= start && now <= end) return 'Happening now — join us!';
+    if (now > end) return 'Gathering complete — photos soon';
+    const mins = Math.floor((start - now) / 60000);
+    const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+    return d > 0 ? `Begins in ${d} day${d > 1 ? 's' : ''} · ${h} hrs` : h > 0 ? `Begins in ${h} hrs · ${m} min` : `Begins in ${m} minutes`;
+  }
+  tptCountdown() {
+    const start = new Date('2026-12-20T10:00:00+05:30'), end = new Date('2026-12-20T18:00:00+05:30');
     const now = Date.now();
     if (now >= start && now <= end) return 'Happening now — join us!';
     if (now > end) return 'Gathering complete — photos soon';
@@ -1583,6 +1616,8 @@ class Component extends DCLogic {
       sessions: this.sessions(),
       hydCountdown: this.hydCountdown(),
       hydUpcoming: Date.now() <= new Date('2026-07-26T18:00:00+05:30').getTime(),
+      tptCountdown: this.tptCountdown(),
+      tptUpcoming: Date.now() <= new Date('2026-12-20T18:00:00+05:30').getTime(),
       upcomingEvents: this.splitGatherings().up,
       pastEvents: this.splitGatherings().past,
       hasUpcoming: this.splitGatherings().up.length > 0,
